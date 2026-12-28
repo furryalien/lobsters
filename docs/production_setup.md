@@ -175,7 +175,7 @@ User.find_by!(username: "alice").update!(password: "NEW PASSWORD", password_conf
 
 ## When something's wrong
 
-"Bad gateway" means Caddy is running but the app isn't answering it.
+"Bad gateway" means the web server is running but the app isn't answering it.
 `script/diagnose` checks the machine, install, services, logs, and database, and ends with the likely causes.
 Run it from a clone on your own computer, so the server doesn't need the latest version:
 

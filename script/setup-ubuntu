@@ -80,6 +80,11 @@ check_production() {
   case $app/ in
     /home/*|/root/*|/tmp/*) die "the web server can't read $app, clone the repo to /srv/lobsters and run this from there" ;;
   esac
+  local port other
+  for port in 80 443; do
+    other=$(ss -ltnpH "sport = :$port" | grep -o '(("[^"]*"' | tr -d '("' | grep -vx caddy | sort -u | xargs) || true
+    [ -z "$other" ] || die "$other is using port $port, which Caddy needs. If you don't need it, turn it off and run this again, like: sudo systemctl disable --now $other"
+  done
   [ ! -f $env_file ] || return 0
 
   [[ $site_name =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]*$ ]] || die "give the site a --name of letters, numbers, spaces, and . _ -"
