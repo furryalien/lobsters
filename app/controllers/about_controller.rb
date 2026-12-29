@@ -1,6 +1,6 @@
 class AboutController < ApplicationController
-  caches_page :about, :chat
-  before_action :show_title_h1, except: [:four_oh_four]
+  caches_page :about
+  before_action :show_title_h1, only: [:about, :privacy]
 
   def four_oh_four
     @title = "Resource Not Found"
@@ -19,12 +19,9 @@ class AboutController < ApplicationController
     raise "Seriously, write your own about page." if @homeabout
   end
 
-  def chat
-    @title = "Chat"
-    render action: "chat"
-  rescue ActionView::MissingTemplate
-    render html: "<h1>Don't speak. I know what you're thinking.</h1>",
-      layout: "application"
+  # lets browsers add this site's search
+  def opensearch
+    render formats: [:xml], layout: false, content_type: "application/opensearchdescription+xml"
   end
 
   def privacy
@@ -35,5 +32,9 @@ class AboutController < ApplicationController
         <blockquote>You have zero privacy anyway. Get over it.</blockquote>
         <p>Scott McNealy</p>
     HTML
+  end
+
+  def robots
+    render formats: [:text], layout: false
   end
 end

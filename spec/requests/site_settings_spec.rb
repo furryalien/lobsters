@@ -47,6 +47,35 @@ RSpec.describe "site settings from the environment", type: :request do
     end
   end
 
+  describe "files about this site" do
+    around { |example| with_env("SITE_DOMAIN" => "example.com", "SITE_NAME" => "Test Site") { example.run } }
+
+    it "has a browser search for this site" do
+      get "/opensearch.xml"
+      expect(response.media_type).to eq("application/opensearchdescription+xml")
+      doc = Nokogiri::XML(response.body, &:strict).remove_namespaces!
+      expect(doc.at("ShortName").text).to eq("Test Site")
+      expect(doc.at("Url[type='text/html']")["template"])
+        .to eq("https://example.com/search?what=stories&order=newest&q={searchTerms}")
+      expect(response.body).to_not include("lobste.rs")
+    end
+
+    it "points search engines to this site's sitemap" do
+      get "/robots.txt"
+      expect(response.media_type).to eq("text/plain")
+      expect(response.body).to include("Sitemap: https://example.com/sitemap.xml.gz\n")
+      expect(response.body).to include("User-agent: *\nCrawl-delay: 1\nDisallow: /\n")
+    end
+  end
+
+  it "doesn't link to a chat room" do
+    ["/login", "/signup", "/about", "/stats"].each do |path|
+      get path
+      expect(response).to be_successful
+      expect(response.body).to_not match(%r{href="/chat"|libera})
+    end
+  end
+
   describe "inviting someone when the site can't send email" do
     let(:user) { create(:user, created_at: 1.year.ago, karma: 100) }
 

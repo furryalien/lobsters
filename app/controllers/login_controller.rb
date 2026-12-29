@@ -166,7 +166,7 @@ class LoginController < ApplicationController
     begin
       @found_user.initiate_password_reset_for_ip(request.remote_ip)
     rescue
-      flash.now[:error] = "Our email isn't working, please come ask for help in chat."
+      flash.now[:error] = "Our email isn't working, please contact an administrator."
       render :forgot_password and return
     end
 

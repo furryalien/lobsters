@@ -54,7 +54,7 @@ Then:
 
 * Change your password in Settings.
 * Rename the example category and tag at `/tags`.
-* Replace the text in `app/views/about/site.html.erb`. `chat.html.erb` and `privacy.html.erb` in the same directory are still lobste.rs's own pages, so rewrite those too.
+* Add your guidelines to `app/views/about/site.html.erb`, which moderation messages link to. `privacy.html.erb` in the same directory is still lobste.rs's own page, so rewrite that too.
   Make these changes in your fork and [update](#updating) the server, so they don't get in the way of later updates.
 
 Inviting people works before you set up email: the site shows you the link to give them.
