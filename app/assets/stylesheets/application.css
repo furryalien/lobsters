@@ -378,7 +378,7 @@ input.btn-link:focus-visible {
 	}
 
 	#logo:before {
-		content: "L";
+		content: "R";
 		font-family: serif;
 		color: var(--color-bg);
 	}

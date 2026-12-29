@@ -37,11 +37,11 @@ RSpec.describe "site settings from the environment", type: :request do
       expect(response.body).to include("computing-focused community")
     end
 
-    it "is generic on any other site" do
+    it "is about Ragchew on any other site" do
       with_env("SITE_NAME" => "Test Site") do
         get "/about"
         expect(response).to be_successful
-        expect(response.body).to include("Test Site is a community")
+        expect(response.body).to include("Ragchew is a community for sharing and discussing links about amateur radio")
         expect(response.body).to_not include("computing-focused community")
       end
     end
