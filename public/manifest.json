@@ -1,8 +1,8 @@
 {
     "lang": "en",
-    "name": "Lobsters",
-    "short_name": "Lobsters",
-    "description": "Computing-focused community centered around link aggregation and discussion",
+    "name": "Ragchew",
+    "short_name": "Ragchew",
+    "description": "A community for sharing and discussing links about amateur radio and other radio-related topics",
     "icons": [
         {
             "src": "/touch-icon-192.png",
