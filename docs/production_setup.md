@@ -167,11 +167,15 @@ sudo systemctl start lobsters-web lobsters-jobs
 | Rails console | `sudo /srv/lobsters/script/production-run rails console` |
 | Submit a story | `sudo /srv/lobsters/script/production-run script/submit_story.rb --help` |
 
-To reset a forgotten password without email, open the Rails console and run:
+While email is off, the "forgot password" page tells people to contact an administrator.
+This prints a link you can send them to set a new password, and works for your own account too:
 
-```ruby
-User.find_by!(username: "alice").update!(password: "NEW PASSWORD", password_confirmation: "NEW PASSWORD")
+```sh
+sudo /srv/lobsters/script/password-reset-link alice
 ```
+
+The link works once, for 24 hours.
+Anyone who has it can take over the account, so check who's asking and send it privately.
 
 ## When something's wrong
 

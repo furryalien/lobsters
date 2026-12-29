@@ -136,6 +136,9 @@ class LoginController < ApplicationController
 
   def reset_password
     @title = "Reset Password"
+    # the page explains, and this mustn't replace a link from script/password-reset-link
+    render :forgot_password and return if !Rails.application.mail_enabled?
+
     @found_user = User.where("email = ? OR username = ?", params[:email], params[:email]).first
 
     if !@found_user

@@ -65,6 +65,33 @@ RSpec.describe "site settings from the environment", type: :request do
     end
   end
 
+  describe "forgetting a password when the site can't send email" do
+    let(:user) { create(:user) }
+
+    it "says to contact an administrator" do
+      with_env("MAIL_DELIVERY" => "off") { get "/login/forgot_password" }
+      expect(response.body).to include("contact <a href=\"/moderators\">an administrator</a>")
+      expect(response.body).to_not include("instructions will be e-mailed")
+    end
+
+    it "doesn't claim to send email, or replace a link from an administrator" do
+      user.create_password_reset_token!
+      with_env("MAIL_DELIVERY" => "off") do
+        expect { post "/login/reset_password", params: {email: user.email} }
+          .to_not change { [user.reload.password_reset_token, ActionMailer::Base.deliveries.size] }
+      end
+      expect(response.body).to include("an administrator")
+      expect(response.body).to_not include("have been e-mailed")
+    end
+
+    it "accepts a link made without email" do
+      user.create_password_reset_token!
+      get "/login/set_new_password", params: {password_reset_token: user.password_reset_token}
+      expect(response).to be_successful
+      expect(response.body).to include("Set New Password")
+    end
+  end
+
   describe "db/seeds.rb in production" do
     let(:seeds) { Rails.root.join("db/seeds.rb").to_s }
 

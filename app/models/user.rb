@@ -494,10 +494,13 @@ class User < ApplicationRecord
     true
   end
 
-  def initiate_password_reset_for_ip(ip)
-    self.password_reset_token = "#{Time.current.to_i}-#{Utils.random_str(30)}"
-    save!
+  # LoginController#set_new_password reads the time to expire it
+  def create_password_reset_token!
+    update!(password_reset_token: "#{Time.current.to_i}-#{Utils.random_str(30)}")
+  end
 
+  def initiate_password_reset_for_ip(ip)
+    create_password_reset_token!
     PasswordResetMailer.password_reset_link(self, ip).deliver_now
   end
 
