@@ -150,12 +150,12 @@
 
   <p>
   The quickest way to receive an invitation is to talk to someone you <%= link_to 'recognize from the site', users_tree_path %>.
-  If you wrote a link that was posted, please reach out in <a href="/chat">chat</a>, we'd love to have you <a href="#self-promo">join the community</a>.
+  If you wrote a link that was posted, please reach out, we'd love to have you <a href="#self-promo">join the community</a>.
   Finally, if you can't find anyone you know in the invitation tree and didn't author something posted to the site,
   <% if Rails.application.allow_invitation_requests? %>
     you can <a href="/invitations/request">request an invite</a>.
   <% else %>
-    consider getting to know the community <a href="/chat">in the chat room</a>.
+    consider getting to know the community first.
   <% end %>
   </p>
 

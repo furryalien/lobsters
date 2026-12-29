@@ -234,7 +234,7 @@
     <%= label_tag :avatar_source, "Avatar" %>
     <%= form_with model: @edit_user, url: update_avatar_source_path, method: :post, id: 'update_avatar_source', namespace: 'update_avatar_source' do |f| %>
       <span class="hint">
-        Lobsters fetches and serves avatars directly for visitor privacy
+        <%= Rails.application.name %> fetches and serves avatars directly for visitor privacy
       </span>
 
       <%= f.select :avatar_source, User::AVATAR_SOURCES.to_a %>

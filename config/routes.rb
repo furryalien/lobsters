@@ -291,7 +291,8 @@ Rails.application.routes.draw do
 
     get "/privacy" => "about#privacy"
     get "/about" => "about#about"
-    get "/chat" => "about#chat"
+    get "/opensearch.xml" => "about#opensearch", :format => false
+    get "/robots.txt" => "about#robots", :format => false
 
     get "/stats" => "stats#index"
 
