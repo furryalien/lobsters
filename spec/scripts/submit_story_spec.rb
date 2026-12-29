@@ -83,6 +83,32 @@ describe SubmitStory do
     expect(story.comments.reload.map(&:comment)).to eq(["There's an update"])
   end
 
+  describe ".wrong_environment" do
+    let(:argv) { ["--user", "alice", "--title", "It's a title"] }
+
+    def problem(**options)
+      SubmitStory.wrong_environment(argv, settings_dir: "/nonexistent", **options)
+    end
+
+    it "is fine with the app's Ruby" do
+      expect(problem).to be_nil
+    end
+
+    it "explains when Ruby is too old" do
+      expect(problem(ruby: "3.2.3")).to include("needs Ruby #{RUBY_VERSION}, but it's running on 3.2.3")
+    end
+
+    it "gives the command to use on a production server" do
+      message = problem(ruby: "3.2.3", rails_env: nil, settings_dir: Dir.tmpdir)
+      command = message.lines.last.shellsplit
+      expect(command).to eq(["sudo", Rails.root.join("script/production-run").to_s, "script/submit_story.rb", *argv])
+    end
+
+    it "is fine in production-run" do
+      expect(problem(rails_env: "production", settings_dir: Dir.tmpdir)).to be_nil
+    end
+  end
+
   describe ".parse" do
     it "parses options" do
       expect(SubmitStory.parse(%w[--user alice --tags a,b --url https://example.com --author]))

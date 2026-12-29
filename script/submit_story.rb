@@ -9,12 +9,32 @@
 # prints why it was rejected and exits 1. See --help for all the options.
 #
 # There's no password: anyone who can run this can already write to the database. It uses the
-# RAILS_ENV environment, so development unless you set it.
+# RAILS_ENV environment, so development unless you set it. On a server set up by script/setup-ubuntu,
+# run it with script/production-run, which has the site's Ruby and settings:
+#
+#   sudo script/production-run script/submit_story.rb --user alice --tags ruby --url https://example.com/post
 
 require "optparse"
+require "shellwords"
 
 class SubmitStory
   class Rejected < StandardError; end
+
+  # Why this can't run here, or nil if it can. Called before anything that needs the app's Ruby, so
+  # keep it working on the older versions that come with Ubuntu.
+  def self.wrong_environment(argv, ruby: RUBY_VERSION, rails_env: ENV["RAILS_ENV"], settings_dir: "/etc/lobsters")
+    root = File.expand_path("..", __dir__)
+    # only root and the app can see the files in settings_dir
+    if File.directory?(settings_dir) && rails_env != "production"
+      command = ["sudo", "#{root}/script/production-run", "script/submit_story.rb", *argv].shelljoin
+      return "On this server, run it with the site's Ruby and settings:\n\n  #{command}"
+    end
+
+    wanted = File.read("#{root}/.ruby-version").strip
+    if Gem::Version.new(ruby) < Gem::Version.new(wanted)
+      "This needs Ruby #{wanted}, but it's running on #{ruby}. Check that Ruby #{wanted} is first in your PATH."
+    end
+  end
 
   def self.parse(argv)
     options = {tags: []}
@@ -138,6 +158,9 @@ class SubmitStory
 end
 
 if $PROGRAM_NAME == __FILE__
+  problem = SubmitStory.wrong_environment(ARGV)
+  abort problem if problem
+
   begin
     options = SubmitStory.parse(ARGV)
   rescue OptionParser::ParseError, SystemCallError => e
