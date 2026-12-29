@@ -86,6 +86,12 @@ check_machine() {
 check_install() {
   section "Install"
   echo "app: $app"
+  if [ ! -d "$app" ] && [ ! -f $env_file ]; then
+    installed=''
+    cause "script/setup-ubuntu --production hasn't been run on this server, is it the right one?"
+    ls -ld /srv/* /var/www/* /opt/* /home/*/lobsters 2> /dev/null
+    return
+  fi
   [ -d "$app" ] || { cause "there's no app at $app"; return; }
   run git -c safe.directory="$app" -C "$app" log -1 --format='%h %cd %s'
   echo "-- changed files:"
@@ -150,7 +156,9 @@ check_services() {
       -p ExecMainStatus -p NRestarts -p ActiveEnterTimestamp -p MemoryCurrent 2>&1
     state=$(unit_value $unit ActiveState)
     restarts=$(unit_value $unit NRestarts)
-    if [ "$(unit_value $unit LoadState)" = not-found ]; then
+    if [ -z "$installed" ]; then
+      continue
+    elif [ "$(unit_value $unit LoadState)" = not-found ]; then
       cause "the $unit service isn't installed, setup stopped before that"
     elif [ "$state" != active ]; then
       cause "$unit is ${state:-unknown} (result $(unit_value $unit Result), exit status $(unit_value $unit ExecMainStatus))"
@@ -214,6 +222,17 @@ check_logs() {
 check_web() {
   section "Network"
   run ss -ltnp
+  local port other
+  for port in 80 443; do
+    other=$(ss -ltnpH "sport = :$port" | grep -o '(("[^"]*"' | tr -d '("' | grep -vx caddy | sort -u | xargs)
+    [ -z "$other" ] || cause "$other is answering on port $port instead of Caddy, so any error page there comes from $other"
+  done
+  if [ -z "$installed" ]; then
+    for other in nginx apache2; do
+      [ ! -d /etc/$other ] || { echo "-- $other sites"; grep -rhE '^[[:space:]]*(listen|server_name|root|proxy_pass|server|ServerName|DocumentRoot|ProxyPass)[[:space:]]' /etc/$other/sites-enabled /etc/$other/conf.d 2> /dev/null; }
+    done
+    return
+  fi
   echo "-- Caddy config"
   grep -vE '^[[:space:]]*(#|$)' $caddyfile 2>&1 | tail -n 20
   local checked
@@ -309,7 +328,7 @@ check_boot() {
 }
 
 main() {
-  local app answers=''
+  local app answers='' installed=1
   app=$(unit_file WorkingDirectory)
   app=${app:-/srv/lobsters}
 
